@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - master
+
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      rabbitmq:
+        image: rabbitmq:3.12
+        env:
+          RABBITMQ_DEFAULT_USER: fox
+          RABBITMQ_DEFAULT_PASS: fox
+          RABBITMQ_DEFAULT_VHOST: local-vhost
+        ports:
+          - 5672:5672
+        options: >-
+          --health-cmd "rabbitmq-diagnostics -q ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Erlang setup
+        uses: erlef/setup-beam@v1
+        with:
+          otp-version: "26"
+          rebar3-version: "3"
+
+      - name: Run tests
+        run: make tests
+        env:
+          FOX_RABBIT_HOST: localhost
+          FOX_RABBIT_PORT: "5672"
+          FOX_RABBIT_VHOST: local-vhost
+          FOX_RABBIT_USER: fox
+          FOX_RABBIT_PASSWORD: fox
