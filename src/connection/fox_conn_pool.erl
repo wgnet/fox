@@ -55,7 +55,8 @@ remove_subs_meta(PoolName, Ref) ->
 -spec stop(atom()) -> ok.
 stop(PoolName) ->
     RegName = fox_utils:make_reg_name(?MODULE, PoolName),
-    gen_server:call(RegName, stop).
+    {ok, Timeout} = application:get_env(fox, pool_shutdown_timeout),
+    gen_server:call(RegName, stop, Timeout).
 
 
 %%% gen_server API
@@ -90,8 +91,8 @@ handle_call({get_subs_meta, Ref}, _From, #state{subscriptions = SubsMap} = State
     {reply, Reply, State};
 
 handle_call(stop, _From, #state{conn_workers = Queue, subscriptions = SubsMap} = State) ->
-    lists:foreach(fun(Pid) -> fox_conn_worker:stop(Pid) end, queue:to_list(Queue)),
     lists:foreach(fun(#subs_meta{subs_worker = Pid}) -> fox_subs_worker:stop(Pid) end, maps:values(SubsMap)),
+    lists:foreach(fun(Pid) -> fox_conn_worker:stop(Pid) end, queue:to_list(Queue)),
     {stop, normal, ok, State};
 
 handle_call(Any, _From, State) ->

@@ -26,8 +26,9 @@ connection_established(Pid, Conn) ->
 
 -spec stop(pid()) -> ok.
 stop(Pid) ->
+    {ok, Timeout} = application:get_env(fox, subscriber_shutdown_timeout),
     try
-        gen_server:call(Pid, stop)
+        gen_server:call(Pid, stop, Timeout)
     catch
         exit:{noproc, _} -> ok
     end.

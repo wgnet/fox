@@ -9,6 +9,8 @@
   {env, [
          {connection_pool_size, 5},
          {connection_timeout, 10000},
+         {subscriber_shutdown_timeout, 5000},
+         {pool_shutdown_timeout, 30000},
          {max_reconnect_timeout, 5000},
          {min_reconnect_timeout, 100},
          {num_publish_channels, 20}
